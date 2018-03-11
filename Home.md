@@ -27,30 +27,4 @@ Getting started with Geco and Visual Studio 2017:
 ![geco - generate model](https://user-images.githubusercontent.com/1791839/35292477-46c8cb1c-0079-11e8-92eb-78ed2e182751.jpg)
 
 
-*Remarks*: There's currently a known issue if there are database triggers on the target database, then reading database metadata crashes Geco. A temp fix until the new version is released is to replace the following code in `SqlServerMetadataProvider.cs`:
-
-```CSharp
-        protected override IEnumerable<TriggerInfo> LoadTriggerInfo()
-        {
-            return Query<TriggerInfo>(
-                @"SELECT 
-                    tr.name, OBJECT_NAME(tr.parent_id) as  ParentTable, OBJECT_SCHEMA_NAME(tr.parent_id) as ParentTableSchema
-                FROM sys.triggers tr");
-        }
-```
-
-With:
-
-```CSharp
-        protected override IEnumerable<TriggerInfo> LoadTriggerInfo()
-        {
-            return Query<TriggerInfo>(
-                @"SELECT 
-                    tr.name, OBJECT_NAME(tr.parent_id) as  ParentTable, OBJECT_SCHEMA_NAME(tr.parent_id) as ParentTableSchema
-                FROM sys.triggers tr
-                WHERE tr.parent_class <> 0");
-        }
-```
-
-
 
